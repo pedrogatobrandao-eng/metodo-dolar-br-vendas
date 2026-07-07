@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método Dólar BR — Do Zero ao Primeiro Dólar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+  --bg:#070d07;
+  --bg2:#0e180e;
+  --bg3:#162016;
+  --card:#0f1a0f;
+  --card2:#172217;
+  --border:rgba(34,197,94,0.08);
+  --border2:rgba(34,197,94,0.18);
+  --green:#22c55e;
+  --green2:#4ade80;
+  --green3:#86efac;
+  --gold:#C9A84C;
+  --text:#e8f0e8;
+  --text2:#7a9a7a;
+  --text3:#3a5a3a;
+  --r:10px;--r2:6px;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Inter',system-ui,sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+::selection{background:rgba(34,197,94,.2)}
+
+/* Grid BG */
+.grid-bg{position:fixed;inset:0;z-index:0;opacity:.3;
+  background-image:linear-gradient(rgba(34,197,94,.03) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(34,197,94,.03) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none}
+.glow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:900px;height:600px;
+  background:radial-gradient(ellipse at center,rgba(34,197,94,.08) 0%,transparent 70%);
+  z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(7,13,7,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;max-width:1100px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-weight:700;font-size:14px;color:var(--green)}
+.logo-icon{width:26px;height:26px;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000}
+.nav-cta{background:var(--green);color:#000;padding:9px 18px;border-radius:7px;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.3px;transition:all .15s}
+.nav-cta:hover{background:var(--green2);transform:translateY(-1px)}
+
+/* HERO */
+.hero{position:relative;z-index:1;padding:72px 24px 56px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border2);
+  padding:7px 14px;border-radius:20px;font-family:var(--mono);font-size:11px;color:var(--green2);margin-bottom:28px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+h1.hero-title{font-size:clamp(32px,6vw,58px);font-weight:800;letter-spacing:-.02em;line-height:1.08;max-width:800px;margin:0 auto 20px}
+h1.hero-title .hl{color:var(--green)}
+.hero-sub{font-size:17px;color:var(--text2);max-width:560px;margin:0 auto 36px;font-weight:400}
+.hero-sub strong{color:var(--text)}
+
+/* Terminal */
+.terminal{max-width:680px;margin:0 auto 40px;background:var(--card);border:1px solid var(--border2);border-radius:12px;
+  overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6);text-align:left}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.term-dot{width:11px;height:11px;border-radius:50%}
+.term-dot.r{background:#ff5f57}.term-dot.y{background:#febc2e}.term-dot.g{background:#28c840}
+.term-title{margin-left:8px;font-family:var(--mono);font-size:11px;color:var(--text3)}
+.term-body{padding:22px 20px;font-family:var(--mono);font-size:13px;line-height:1.85;min-height:220px}
+.term-line{opacity:0;animation:fadeIn .3s forwards}
+.prompt{color:var(--green)}.cmd{color:var(--text)}.out{color:var(--text2)}.out-hl{color:var(--green2)}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--green);animation:blink 1s infinite;vertical-align:middle;margin-left:2px}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+@keyframes fadeIn{to{opacity:1}}
+
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.btn-primary{background:var(--green);color:#000;padding:16px 32px;border-radius:9px;font-family:var(--mono);
+  font-weight:700;font-size:14px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:9px;
+  transition:all .15s;box-shadow:0 8px 24px rgba(34,197,94,.2)}
+.btn-primary:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(34,197,94,.3)}
+.hero-note{font-size:12px;color:var(--text3);font-family:var(--mono)}
+
+/* STATS */
+.stats-strip{position:relative;z-index:1;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2);padding:28px 24px}
+.stats-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat-n{font-family:var(--mono);font-size:28px;font-weight:800;color:var(--green)}
+.stat-l{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:4px;letter-spacing:.3px}
+
+/* SECTION */
+section{position:relative;z-index:1;padding:80px 24px}
+.section-eyebrow{font-family:var(--mono);font-size:12px;color:var(--green2);letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-eyebrow::before{content:'//';color:var(--text3)}
+h2.section-title{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.01em;margin-bottom:14px;max-width:640px}
+.section-sub{color:var(--text2);font-size:15.5px;max-width:560px;margin-bottom:48px}
+
+/* PROBLEM */
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.problem-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.problem-card .pc-icon{font-size:20px;margin-bottom:12px;opacity:.7}
+.problem-card p{font-size:13.5px;color:var(--text2);line-height:1.65}
+.problem-card strong{color:var(--text)}
+
+/* MODULES */
+.mod-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mod-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;transition:border-color .2s,transform .2s}
+.mod-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.mod-num{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:8px}
+.mod-name{font-size:13px;font-weight:600;color:var(--text)}
+
+/* FEATURES */
+.feature-row{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--border)}
+.feature-row:last-child{border-bottom:none}
+.feature-check{min-width:22px;height:22px;border-radius:50%;background:rgba(34,197,94,.12);
+  display:flex;align-items:center;justify-content:center;color:var(--green);font-size:11px;font-weight:700;margin-top:1px}
+.feature-text strong{display:block;font-size:14.5px;color:var(--text);margin-bottom:3px}
+.feature-text span{font-size:13px;color:var(--text2)}
+
+/* PRICING */
+.launch-badge{display:inline-block;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+  color:var(--green2);font-family:var(--mono);font-size:11px;padding:5px 14px;border-radius:20px;margin-bottom:16px;letter-spacing:.5px}
+.pricing-card{max-width:460px;margin:0 auto;background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);
+  border:1px solid var(--border2);border-radius:16px;padding:40px 36px;position:relative;
+  box-shadow:0 40px 100px -30px rgba(34,197,94,.1)}
+.pricing-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.4}
+.price-label{font-family:var(--mono);font-size:12px;color:var(--green2);text-align:center;margin-bottom:16px}
+.price-value{text-align:center;margin-bottom:6px}
+.price-old{font-size:16px;color:var(--text3);text-decoration:line-through;margin-bottom:4px}
+.price-new{font-size:52px;font-weight:800}
+.price-new sup{font-size:22px;vertical-align:top;top:8px;position:relative}
+.price-installments{text-align:center;font-size:12.5px;color:var(--text2);margin-bottom:28px}
+.pricing-features{margin-bottom:28px}
+.pf-item{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13.5px;color:var(--text2)}
+.pf-item .check{color:var(--green);font-weight:700}
+.btn-checkout{display:block;width:100%;background:var(--green);color:#000;padding:18px;border-radius:10px;
+  text-align:center;font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.3px;
+  box-shadow:0 10px 30px rgba(34,197,94,.2);transition:all .15s}
+.btn-checkout:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 14px 38px rgba(34,197,94,.3)}
+.guarantee{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;font-size:11.5px;color:var(--text3)}
+
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--border);padding:20px 0}
+.faq-q{font-size:14.5px;font-weight:600;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'+';font-family:var(--mono);font-size:18px;color:var(--green);transition:transform .2s}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{font-size:13.5px;color:var(--text2);margin-top:12px;line-height:1.65;max-height:0;overflow:hidden;transition:max-height .25s}
+.faq-item.open .faq-a{max-height:200px}
+
+/* FINAL CTA */
+.final-cta{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:56px 32px;position:relative;overflow:hidden}
+.final-cta::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:600px;height:400px;
+  background:radial-gradient(ellipse at center,rgba(34,197,94,.08) 0%,transparent 70%)}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:32px 24px;text-align:center}
+footer p{font-size:11.5px;color:var(--text3);font-family:var(--mono)}
+
+@media(max-width:768px){
+  .problem-grid{grid-template-columns:1fr}
+  .mod-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+  .pricing-card{padding:32px 24px}
+  .price-new{font-size:42px}
+  section{padding:56px 20px}
+  .hero{padding:48px 20px 40px}
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo"><div class="logo-icon">💵</div> MÉTODO DÓLAR BR</div>
+    <a href="#pricing" class="nav-cta">$ começar agora</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"><span class="dot"></span> método completo · acesso vitalício · resultado real</div>
+  <h1 class="hero-title">Pare de ganhar em real.<br>Comece a <span class="hl">ganhar em dólar</span>.</h1>
+  <p class="hero-sub">O método completo para criar, vender e escalar produtos digitais para americanos — <strong>sem aparecer, sem falar inglês fluente, recebendo em dólar direto no Brasil.</strong></p>
+
+  <div class="terminal">
+    <div class="term-bar">
+      <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+      <div class="term-title">metodo-dolar-br — zsh</div>
+    </div>
+    <div class="term-body" id="termBody"></div>
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#pricing" class="btn-primary">💵 Quero ganhar em dólar</a>
+  </div>
+  <p class="hero-note">Acesso imediato após a compra · suporte direto</p>
+</section>
+
+<div class="stats-strip">
+  <div class="stats-grid">
+    <div><div class="stat-n">$9</div><div class="stat-l">preço do produto ensinado</div></div>
+    <div><div class="stat-n">R$5.580</div><div class="stat-l">potencial com 100 vendas/mês</div></div>
+    <div><div class="stat-n">1 dia</div><div class="stat-l">para montar a estrutura</div></div>
+    <div><div class="stat-n">∞</div><div class="stat-l">acesso vitalício</div></div>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="section-eyebrow">o problema</div>
+    <h2 class="section-title">Você quer ganhar em dólar. Mas não sabe por onde começar.</h2>
+    <p class="section-sub">A maioria das pessoas acha que precisa morar fora ou falar inglês fluente para ganhar em dólar. Não precisa.</p>
+    <div class="problem-grid">
+      <div class="problem-card"><div class="pc-icon">🌎</div><p><strong>Você acha que o mercado americano é inacessível</strong> — quando na verdade qualquer brasileiro com internet pode vender para americanos hoje.</p></div>
+      <div class="problem-card"><div class="pc-icon">🗣️</div><p><strong>Você acha que precisa falar inglês fluente</strong> — quando a IA escreve todo o conteúdo em inglês perfeito por você.</p></div>
+      <div class="problem-card"><div class="pc-icon">📦</div><p><strong>Você pensa em produtos físicos com estoque</strong> — quando produtos digitais são entregues automaticamente, sem custo adicional por venda.</p></div>
+      <div class="problem-card"><div class="pc-icon">📷</div><p><strong>Você acha que precisa aparecer</strong> — quando a estratégia faceless funciona sem mostrar o rosto em nenhum momento.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <div class="section-eyebrow">o que você aprende</div>
+    <h2 class="section-title">Do zero à primeira venda. Passo a passo.</h2>
+    <p class="section-sub">Cada módulo é prático e direto — sem teoria solta, sem enrolação.</p>
+    <div class="mod-grid">
+      <div class="mod-card"><div class="mod-num">MÓDULO 01</div><div class="mod-name">Criar produto com IA</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 02</div><div class="mod-name">Configurar Gumroad</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 03</div><div class="mod-name">Receber com Wise</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 04</div><div class="mod-name">Instagram em inglês</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 05</div><div class="mod-name">Conteúdo faceless</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 06</div><div class="mod-name">Calendário 30 dias</div></div>
+      <div class="mod-card"><div class="mod-num">MÓDULO 07</div><div class="mod-name">Escalar produtos</div></div>
+      <div class="mod-card"><div class="mod-num">+ bônus</div><div class="mod-name">Templates e prompts prontos</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-eyebrow">tudo incluso</div>
+    <h2 class="section-title">O que vem junto do curso</h2>
+    <div style="max-width:680px">
+      <div class="feature-row"><div class="feature-check">✓</div><div class="feature-text"><strong>Método completo do zero à primeira venda</strong><span>Todo o passo a passo documentado — do produto ao primeiro dólar recebido.</span></div></div>
+      <div class="feature-row"><div class="feature-check">✓</div><div class="feature-text"><strong>Prompts prontos para criar produtos com IA</strong><span>Copie, cole e tenha seu produto digital pronto em horas.</span></div></div>
+      <div class="feature-row"><div class="feature-check">✓</div><div class="feature-text"><strong>Calendário de conteúdo de 30 dias</strong><span>30 posts em inglês prontos para publicar no Instagram.</span></div></div>
+      <div class="feature-row"><div class="feature-check">✓</div><div class="feature-text"><strong>Configuração completa Gumroad + Wise + Stripe</strong><span>Passo a passo para receber em dólar sem burocracia.</span></div></div>
+      <div class="feature-row"><div class="feature-check">✓</div><div class="feature-text"><strong>Acesso vitalício + atualizações inclusas</strong><span>Pague uma vez, use para sempre — incluindo novos módulos.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="section-eyebrow" style="justify-content:center">investimento</div>
+      <h2 class="section-title" style="margin:0 auto">Um preço. Acesso para sempre.</h2>
+    </div>
+    <div class="pricing-card">
+      <div style="text-align:center;margin-bottom:8px"><span class="launch-badge">🔥 oferta de lançamento</span></div>
+      <div class="price-label">$ metodo-dolar-br --acesso-completo</div>
+      <div class="price-value">
+        <div class="price-old">R$97</div>
+        <div class="price-new"><sup>R$</sup>27</div>
+      </div>
+      <div class="price-installments">ou 3x de R$9,00 no cartão</div>
+      <div class="pricing-features">
+        <div class="pf-item"><span class="check">✓</span> Método completo do zero à primeira venda</div>
+        <div class="pf-item"><span class="check">✓</span> Prompts prontos para criar produtos com IA</div>
+        <div class="pf-item"><span class="check">✓</span> Calendário de 30 dias de conteúdo em inglês</div>
+        <div class="pf-item"><span class="check">✓</span> Configuração Gumroad + Wise + Stripe</div>
+        <div class="pf-item"><span class="check">✓</span> Acesso vitalício, sem mensalidade</div>
+        <div class="pf-item"><span class="check">✓</span> Atualizações futuras inclusas</div>
+      </div>
+      <a href="https://pay.kiwify.com.br/uYSaJ3m" class="btn-checkout">💵 Quero acesso agora por R$27</a>
+      <div class="guarantee">🔒 Pagamento seguro via Kiwify</div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap" style="max-width:680px">
+    <div class="section-eyebrow">perguntas frequentes</div>
+    <h2 class="section-title">Antes de você decidir</h2>
+    <div class="faq-list">
+      <div class="faq-item"><div class="faq-q">Preciso falar inglês fluente?</div><div class="faq-a">Não. A IA escreve todo o conteúdo em inglês por você — posts, descrições, emails, legendas. Você só precisa copiar e publicar.</div></div>
+      <div class="faq-item"><div class="faq-q">Preciso aparecer nos vídeos?</div><div class="faq-a">Não. A estratégia é 100% faceless — você nunca precisa mostrar o rosto. Tudo é feito com gravação de tela e conteúdo estático.</div></div>
+      <div class="faq-item"><div class="faq-q">Como vou receber em dólar no Brasil?</div><div class="faq-a">Você usa o Wise — uma conta bancária americana virtual. O Gumroad deposita em USD, e você converte para reais quando quiser.</div></div>
+      <div class="faq-item"><div class="faq-q">Quanto tempo leva para ter a estrutura no ar?</div><div class="faq-a">Com dedicação, você consegue ter produto criado, Gumroad configurado e Instagram no ar em 1 dia seguindo o método.</div></div>
+      <div class="faq-item"><div class="faq-q">Como recebo o acesso depois de comprar?</div><div class="faq-a">Imediatamente após a confirmação do pagamento, você recebe um email com seu código de acesso exclusivo e o link da plataforma.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="final-cta">
+  <div class="wrap">
+    <div class="final-cta">
+      <div class="section-eyebrow" style="justify-content:center">última chamada</div>
+      <h2 class="section-title" style="margin:0 auto 24px;max-width:520px">O dólar não é privilégio de quem mora fora. É uma escolha.</h2>
+      <a href="https://pay.kiwify.com.br/uYSaJ3m" class="btn-primary" style="position:relative;z-index:1">💵 Garantir meu acesso por R$27</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>método dólar br © 2026 · zero ao luxo · suporte: zeroaoluxo01@gmail.com · este produto não possui afiliação com a Anthropic</p>
+</footer>
+
+<script>
+document.querySelectorAll('.faq-item').forEach(item=>{
+  item.querySelector('.faq-q').addEventListener('click',()=>{
+    const wasOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+    if(!wasOpen)item.classList.add('open');
+  });
+});
+
+const termLines=[
+  {p:'$ ',c:'metodo-dolar --init',type:'cmd'},
+  {c:'💵 Inicializando Método Dólar BR...',type:'out-hl'},
+  {c:'✓ produto criado com IA em 2 horas',type:'out'},
+  {c:'✓ Gumroad configurado — $9 por venda',type:'out'},
+  {c:'✓ Instagram em inglês no ar',type:'out'},
+  {c:'✓ Wise conectado — recebendo em USD',type:'out'},
+  {c:'',type:'out'},
+  {p:'$ ',c:'metodo-dolar --status',type:'cmd'},
+  {c:'→ 2 visualizações no primeiro dia',type:'out-hl'},
+  {c:'→ estrutura completa em 1 dia',type:'out'},
+  {c:'→ próximo passo: primeira venda',type:'out'},
+  {c:'',type:'out'},
+  {p:'$ ',c:'_',type:'cmd',cursor:true}
+];
+
+const termBody=document.getElementById('termBody');
+let lineIdx=0;
+function renderTermLine(){
+  if(lineIdx>=termLines.length){setTimeout(()=>{termBody.innerHTML='';lineIdx=0;renderTermLine();},2400);return;}
+  const l=termLines[lineIdx];
+  const div=document.createElement('div');
+  div.className='term-line';
+  let html='';
+  if(l.p)html+='<span class="prompt">'+l.p+'</span>';
+  html+='<span class="'+l.type+'">'+(l.cursor?l.c.replace('_','')+'<span class="cursor"></span>':l.c)+'</span>';
+  div.innerHTML=html;
+  termBody.appendChild(div);
+  requestAnimationFrame(()=>div.style.opacity='1');
+  lineIdx++;
+  setTimeout(renderTermLine,l.type==='cmd'?550:280);
+}
+renderTermLine();
+</script>
+</body>
+</html>
